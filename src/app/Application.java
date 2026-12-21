@@ -7,6 +7,7 @@ import sorting.BubbleSort;
 import sorting.SelectionSort;
 import sorting.InsertionSort;
 import sorting.CarComparators;
+import util.InputValidator;
 
 import java.util.Comparator;
 import java.util.List;
@@ -22,7 +23,9 @@ public class Application {
     }
 
     public void start() {
-        menu.printMessage("Добро пожаловать в программу сортировки автомобилей!");
+        menu.printMessage(
+                "Добро пожаловать в программу сортировки автомобилей!"
+        );
 
         boolean running = true;
 
@@ -40,6 +43,11 @@ public class Application {
                     running = false;
                     menu.printMessage("Программа завершена.");
                     break;
+
+                default:
+                    throw new IllegalStateException(
+                            "Неизвестный пункт меню."
+                    );
             }
         }
     }
@@ -47,8 +55,8 @@ public class Application {
     private void startSorting() {
         int count = menu.getChoice(
                 "Введите количество автомобилей: ",
-                1,
-                Integer.MAX_VALUE
+                InputValidator.MIN_COLLECTION_SIZE,
+                InputValidator.MAX_COLLECTION_SIZE
         );
 
         List<Car> cars = carService.getCars(count);
@@ -78,7 +86,9 @@ public class Application {
     private SortingStrategy selectSortingStrategy() {
         menu.showSortingMenu();
 
-        int choice = menu.getChoice("Выберите алгоритм: ", 1, 3);
+        int choice = menu.getChoice(
+                "Выберите алгоритм: ", 1, 3
+        );
 
         switch (choice) {
             case 1:
@@ -91,14 +101,18 @@ public class Application {
                 return new InsertionSort();
 
             default:
-                throw new IllegalStateException("Неизвестный алгоритм сортировки.");
+                throw new IllegalStateException(
+                        "Неизвестный алгоритм сортировки."
+                );
         }
     }
 
     private Comparator<Car> selectComparator() {
         menu.showComparatorMenu();
 
-        int choice = menu.getChoice("Выберите критерий: ", 1, 4);
+        int choice = menu.getChoice(
+                "Выберите критерий: ", 1, 4
+        );
 
         switch (choice) {
             case 1:
@@ -111,10 +125,12 @@ public class Application {
                 return CarComparators.byYear();
 
             case 4:
-                return CarComparators.byPowerThenModelThenYear();
+                return CarComparators.byAllFields();
 
             default:
-                throw new IllegalStateException("Неизвестный критерий сортировки.");
+                throw new IllegalStateException(
+                        "Неизвестный критерий сортировки."
+                );
         }
     }
 

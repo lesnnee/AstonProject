@@ -1,28 +1,34 @@
 package service;
 
-import java.security.NoSuchAlgorithmException;
-import java.util.List;
+import input.InputManager;
 import model.Car;
-import sorting.BubbleSort;
 import sorting.SortingStrategy;
-import sorting.SortingStrategyType;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 
 public class CarService {
-    private List<Car> cars;
 
-    public void create(List<Car> cars) {
-        this.cars = cars;
+    private final InputManager inputManager;
+
+    public CarService() {
+        this.inputManager = new InputManager();
     }
 
-    public List<Car> get(SortingStrategyType sortingStrategyType) throws NoSuchAlgorithmException {
-        SortingStrategy sortingStrategy = switch (sortingStrategyType) {
-            case BubbleSort -> new BubbleSort();
-            case SelectionSort -> throw new NoSuchAlgorithmException("Not implemented");
-            case InsertionSort -> throw new NoSuchAlgorithmException("Not implemented");
-        
-            default -> throw new NoSuchAlgorithmException("Not implemented");
-        };
+    public List<Car> getCars(int count) {
+        return inputManager.fill(count);
+    }
 
-        return sortingStrategy.sort(cars);
+    public List<Car> sortCars(
+            List<Car> cars,
+            SortingStrategy sortingStrategy,
+            Comparator<Car> comparator) {
+
+        if (cars == null || sortingStrategy == null || comparator == null) {
+            throw new IllegalArgumentException("Аргументы не могут быть null.");
+        }
+
+        return sortingStrategy.sort(new ArrayList<>(cars), comparator);
     }
 }

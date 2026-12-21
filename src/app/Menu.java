@@ -31,7 +31,7 @@ public class Menu {
         while (true) {
             System.out.print(message);
 
-            String input = scanner.nextLine();
+            String input = scanner.nextLine().trim();
 
             try {
                 int choice = Integer.parseInt(input);
@@ -40,10 +40,14 @@ public class Menu {
                     return choice;
                 }
 
-                System.out.println("Выберите значение от " + min + " до " + max + ".");
+                System.out.println(
+                        "Выберите значение от " + min + " до " + max + "."
+                );
 
             } catch (NumberFormatException e) {
-                System.out.println("Ошибка! Необходимо ввести целое число.");
+                System.out.println(
+                        "Ошибка! Необходимо ввести целое число."
+                );
             }
         }
     }
