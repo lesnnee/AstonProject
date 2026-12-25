@@ -1,12 +1,13 @@
-package input;
+package SandBox.Project.AstonProject.src.input;
 
 import model.Car;
 import util.InputValidator;
 
 import java.time.Year;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 public class RandomInput {
 
@@ -27,7 +28,6 @@ public class RandomInput {
                     "Генератор случайных чисел не может быть null."
             );
         }
-
         this.random = random;
     }
 
@@ -39,41 +39,27 @@ public class RandomInput {
         }
 
         int minYear = InputValidator.MIN_YEAR;
-        int maxYear = Math.min(
-                Year.now().getValue(),
-                InputValidator.MAX_YEAR
-        );
+        int maxYear = Math.min(Year.now().getValue(), InputValidator.MAX_YEAR);
 
-        List<Car> cars = new ArrayList<>(length);
+        return IntStream.range(0, length)
+                .mapToObj(i -> {
+                    float power = InputValidator.MIN_POWER
+                            + random.nextFloat()
+                            * (InputValidator.MAX_POWER - InputValidator.MIN_POWER);
+                    String model = MODELS[random.nextInt(MODELS.length)];
+                    int year = minYear + random.nextInt(maxYear - minYear + 1);
 
-        for (int i = 0; i < length; i++) {
+                    if (!InputValidator.isValidPower(power)
+                            || !InputValidator.isValidModel(model)
+                            || !InputValidator.isValidYear(year)) {
+                        throw new IllegalStateException("Сгенерированы некорректные данные.");
+                    }
 
-            float power = InputValidator.MIN_POWER
-                    + random.nextFloat()
-                    * (InputValidator.MAX_POWER
-                    - InputValidator.MIN_POWER);
-
-            String model = MODELS[random.nextInt(MODELS.length)];
-
-            int year = minYear
-                    + random.nextInt(maxYear - minYear + 1);
-
-            if (!InputValidator.isValidPower(power)
-                    || !InputValidator.isValidModel(model)
-                    || !InputValidator.isValidYear(year)) {
-                throw new IllegalStateException(
-                        "Сгенерированы некорректные данные."
-                );
-            }
-
-            cars.add(
-                    new Car.Builder(model)
+                    return new Car.Builder(model)
                             .withPower(power)
                             .withYear(year)
-                            .build()
-            );
-        }
-
-        return cars;
+                            .build();
+                })
+                .collect(Collectors.toCollection(CustomList::new));
     }
 }

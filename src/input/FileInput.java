@@ -1,4 +1,4 @@
-package input;
+package SandBox.Project.AstonProject.src.input;
 
 import model.Car;
 import util.ConsoleUtils;
@@ -7,8 +7,9 @@ import util.InputValidator;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 public class FileInput {
 
@@ -32,9 +33,7 @@ public class FileInput {
             );
         }
 
-        List<Car> cars = new ArrayList<>();
         List<String> lines;
-
         try {
             lines = Files.readAllLines(filePath);
         } catch (IOException e) {
@@ -42,34 +41,19 @@ public class FileInput {
                     "Не удалось прочитать файл: " + filePath
                             + " (" + e.getMessage() + ")"
             );
-            return cars;
+            return new CustomList<>();
         }
 
-        int lineNumber = 0;
-
-        for (String line : lines) {
-            lineNumber++;
-
-            if (cars.size() >= length) {
-                break;
-            }
-
-            if (line == null || line.trim().isEmpty()) {
-                continue;
-            }
-
-            Car car = parseLine(line, lineNumber);
-
-            if (car != null) {
-                cars.add(car);
-            }
-        }
+        List<Car> cars = IntStream.range(0, lines.size())
+                .mapToObj(i -> parseLine(lines.get(i), i + 1))
+                .filter(car -> car != null)
+                .limit(length)
+                .collect(Collectors.toCollection(CustomList::new));
 
         if (cars.size() < length) {
             ConsoleUtils.printMessage(
                     "В файле найдено " + cars.size()
-                            + " корректных записей (запрошено "
-                            + length + ")."
+                            + " корректных записей (запрошено " + length + ")."
             );
         }
 
@@ -77,6 +61,10 @@ public class FileInput {
     }
 
     private Car parseLine(String line, int lineNumber) {
+        if (line == null || line.trim().isEmpty()) {
+            return null;
+        }
+
         String[] parts = line.split(DELIMITER, -1);
 
         if (parts.length != 3) {
