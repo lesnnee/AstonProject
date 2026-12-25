@@ -1,10 +1,8 @@
 package app;
 
-import java.util.Scanner;
+import util.ConsoleUtils;
 
 public class Menu {
-
-    private final Scanner scanner = new Scanner(System.in);
 
     public void showMainMenu() {
         System.out.println("\n===== МЕНЮ =====");
@@ -29,9 +27,7 @@ public class Menu {
 
     public int getChoice(String message, int min, int max) {
         while (true) {
-            System.out.print(message);
-
-            String input = scanner.nextLine().trim();
+            String input = ConsoleUtils.readString(message);
 
             try {
                 int choice = Integer.parseInt(input);
