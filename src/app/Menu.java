@@ -17,12 +17,24 @@ public class Menu {
         System.out.println("3. Insertion Sort");
     }
 
+    public void showSortTypeMenu() {
+        System.out.println("\n===== ТИП СОРТИРОВКИ =====");
+        System.out.println("1. Обычная сортировка");
+        System.out.println("2. Сортировка только элементов с чётным годом выпуска");
+    }
+
     public void showComparatorMenu() {
         System.out.println("\n===== КРИТЕРИЙ СОРТИРОВКИ =====");
         System.out.println("1. По мощности");
         System.out.println("2. По модели");
         System.out.println("3. По году выпуска");
         System.out.println("4. По всем трём полям");
+    }
+
+    public void showFileWritingMenu() {
+        System.out.println("\n===== ЗАПИСЬ В ФАЙЛ =====");
+        System.out.println("1. Да");
+        System.out.println("0. Нет");
     }
 
     public int getChoice(String message, int min, int max) {

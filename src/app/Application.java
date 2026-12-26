@@ -74,23 +74,45 @@ public class Application {
 
         SortingStrategy strategy = selectSortingStrategy();
 
-        Comparator<Car> comparator = selectComparator();
+        menu.showSortTypeMenu();
 
-        List<Car> sortedCars = carService.sortCars(
-                cars,
-                strategy,
-                comparator
+        int sortType = menu.getChoice(
+                "Выберите тип сортировки: ", 1, 2
         );
 
+        List<Car> sortedCars;
+
+        if (sortType == 1) {
+            Comparator<Car> comparator = selectComparator();
+
+            sortedCars = carService.sortCars(
+                    cars,
+                    strategy,
+                    comparator
+            );
+
+        } else {
+            sortedCars = carService.sortEvenCars(
+                    cars,
+                    strategy,
+                    Car::getYear
+            );
+        }
         menu.printMessage("\nОтсортированный список автомобилей:");
         printCars(sortedCars);
+
         offerOccurrenceCount(sortedCars);
+
+        if (selectFileWriting()) {
+            carService.writeInFile(sortedCars, "result.txt");
+        }
     }
 
     private void offerOccurrenceCount(List<Car> cars) {
         int choice = menu.getChoice(
                 "\nПодсчитать вхождения автомобиля? (1 — да, 0 — нет): ", 0, 1
         );
+
         if (choice == 0) {
             return;
         }
@@ -157,6 +179,16 @@ public class Application {
                         "Неизвестный критерий сортировки."
                 );
         }
+    }
+
+    private boolean selectFileWriting() {
+        menu.showFileWritingMenu();
+
+        int choice = menu.getChoice(
+                "Записать в файл?: ", 0, 1
+        );
+
+        return choice > 0;
     }
 
     private void printCars(List<Car> cars) {
