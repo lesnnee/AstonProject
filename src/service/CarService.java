@@ -7,6 +7,7 @@ import sorting.SortingStrategy;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.ToIntFunction;
 
 public class CarService {
 
@@ -30,5 +31,17 @@ public class CarService {
         }
 
         return sortingStrategy.sort(new ArrayList<>(cars), comparator);
+    }
+
+    public List<Car> sortEvenCars(
+            List<Car> cars,
+            SortingStrategy sortingStrategy,
+            ToIntFunction<Car> field) {
+
+        if (cars == null || sortingStrategy == null || field == null) {
+            throw new IllegalArgumentException("Аргументы не могут быть null.");
+        }
+
+        return sortingStrategy.sortEven(new ArrayList<>(cars), field);
     }
 }
