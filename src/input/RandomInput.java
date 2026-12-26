@@ -1,4 +1,4 @@
-package SandBox.Project.AstonProject.src.input;
+package input;
 
 import model.Car;
 import util.InputValidator;

@@ -1,4 +1,4 @@
-package SandBox.Project.AstonProject.src.input;
+package input;
 
 import model.Car;
 import util.ConsoleUtils;
@@ -23,6 +23,12 @@ public class FileInput {
     }
 
     public FileInput(Path filePath) {
+        if (filePath == null) {
+            throw new IllegalArgumentException(
+                    "Путь к файлу не может быть null."
+            );
+        }
+
         this.filePath = filePath;
     }
 

@@ -1,10 +1,12 @@
 package input;
 
 import model.Car;
-import util.ConsoleUtils;
 import util.InputValidator;
 
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
 
 public class InputManager {
 
@@ -14,14 +16,10 @@ public class InputManager {
         FILE
     }
 
-    private final ManualInput manualInput;
-    private final RandomInput randomInput;
-    private final FileInput fileInput;
+    private final Map<InputType, Function<Integer, List<Car>>> inputStrategies;
 
     public InputManager() {
-        this.manualInput = new ManualInput();
-        this.randomInput = new RandomInput();
-        this.fileInput = new FileInput();
+        this(new ManualInput(), new RandomInput(), new FileInput());
     }
 
     public InputManager(
@@ -29,108 +27,31 @@ public class InputManager {
             RandomInput randomInput,
             FileInput fileInput) {
 
-        this.manualInput = manualInput;
-        this.randomInput = randomInput;
-        this.fileInput = fileInput;
-    }
+        if (manualInput == null || randomInput == null || fileInput == null) {
+            throw new IllegalArgumentException("Способы заполнения не могут быть null.");
+        }
 
-    public List<Car> fill() {
-        InputType type = readInputType();
-        int length = readLength();
-
-        return fill(type, length);
+        inputStrategies = new EnumMap<>(InputType.class);
+        inputStrategies.put(InputType.MANUAL, manualInput::fill);
+        inputStrategies.put(InputType.RANDOM, randomInput::fill);
+        inputStrategies.put(InputType.FILE, fileInput::fill);
     }
 
     public List<Car> fill(InputType type, int length) {
         if (type == null) {
-            throw new IllegalArgumentException(
-                    "Способ заполнения не может быть null."
-            );
+            throw new IllegalArgumentException("Способ заполнения не может быть null.");
         }
 
         if (!InputValidator.isValidCollectionSize(length)) {
-            throw new IllegalArgumentException(
-                    "Некорректная длина коллекции: " + length
-            );
+            throw new IllegalArgumentException("Некорректная длина коллекции: " + length);
         }
 
-        switch (type) {
-            case MANUAL:
-                return manualInput.fill(length);
+        Function<Integer, List<Car>> strategy = inputStrategies.get(type);
 
-            case RANDOM:
-                return randomInput.fill(length);
-
-            case FILE:
-                return fileInput.fill(length);
-
-            default:
-                throw new IllegalStateException(
-                        "Неизвестный способ заполнения: " + type
-                );
-        }
-    }
-
-    private InputType readInputType() {
-        while (true) {
-            ConsoleUtils.printMessage("Выберите способ заполнения:");
-            ConsoleUtils.printMessage("1 - Вручную");
-            ConsoleUtils.printMessage("2 - Случайно");
-            ConsoleUtils.printMessage("3 - Из файла");
-
-            String choice = ConsoleUtils.readString("Ваш выбор: ");
-
-            switch (choice) {
-                case "1":
-                    return InputType.MANUAL;
-
-                case "2":
-                    return InputType.RANDOM;
-
-                case "3":
-                    return InputType.FILE;
-
-                default:
-                    ConsoleUtils.printMessage(
-                            "Некорректный выбор. Повторите ввод."
-                    );
-            }
-        }
-    }
-
-    private int readLength() {
-        while (true) {
-            String raw = ConsoleUtils.readString(
-                    "Введите длину коллекции: "
-            );
-
-            if (InputValidator.isInteger(raw)) {
-                int length = Integer.parseInt(raw);
-
-                if (InputValidator.isValidCollectionSize(length)) {
-                    return length;
-                }
-            }
-
-            ConsoleUtils.printMessage(
-                    "Некорректная длина. Введите число от "
-                            + InputValidator.MIN_COLLECTION_SIZE
-                            + " до "
-                            + InputValidator.MAX_COLLECTION_SIZE
-                            + "."
-            );
-        }
-    }
-
-    public List<Car> fill(int length) {
-        if (!InputValidator.isValidCollectionSize(length)) {
-            throw new IllegalArgumentException(
-                    "Некорректная длина коллекции: " + length
-            );
+        if (strategy == null) {
+            throw new IllegalArgumentException("Неизвестный способ заполнения: " + type);
         }
 
-        InputType type = readInputType();
-
-        return fill(type, length);
+        return strategy.apply(length);
     }
 }

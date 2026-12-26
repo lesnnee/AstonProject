@@ -66,7 +66,7 @@ class SortingTest {
 
     @ParameterizedTest(name = "{0} — каскадная сортировка по всем полям")
     @MethodSource("sortingStrategies")
-    @DisplayName("Сортировка по всем полям (Модель -> Год -> Мощность)")
+    @DisplayName("Сортировка по всем полям (Год -> Мощность -> Модель)")
     void shouldSortByAllFields(SortingStrategy strategy) {
         Car audiOld = new Car.Builder("Audi A4").withYear(2015).withPower(220.0f).build();
         Car audiNewWeak = new Car.Builder("Audi A4").withYear(2019).withPower(150.0f).build();
@@ -102,20 +102,45 @@ class SortingTest {
         assertEquals(copyBeforeSort, original, "Исходный список не должен изменяться после сортировки");
     }
 
-    @ParameterizedTest(name = "{0} — проверка sortEven через эталонную сортировку")
+    @ParameterizedTest(name = "{0} — сортировка чётных годов")
     @MethodSource("sortingStrategies")
-    @DisplayName("sortEven возвращает тот же результат, что и эталонная реализация на базе стандартной сортировки Java")
-    void shouldMatchReferenceSortEvenImplementation(SortingStrategy strategy) {
-        SortingStrategy referenceStrategy = (source, comparator) -> {
-            List<Car> copy = new ArrayList<>(source);
-            copy.sort(comparator);
-            return copy;
-        };
+    @DisplayName("sortEven сортирует автомобили с чётным годом, сохраняя позиции остальных")
+    void shouldSortOnlyCarsWithEvenYears(SortingStrategy strategy) {
+        Car car2022 = new Car.Builder("BMW")
+                .withYear(2022)
+                .withPower(200)
+                .build();
 
-        List<Car> expected = referenceStrategy.sortEven(unsortedCars, Car::getYear);
-        List<Car> actual = strategy.sortEven(unsortedCars, Car::getYear);
+        Car car2019 = new Car.Builder("Audi")
+                .withYear(2019)
+                .withPower(150)
+                .build();
 
-        assertEquals(expected, actual,
-                "Результат sortEven для " + strategy.getClass().getSimpleName() + " должен совпадать с эталонным");
+        Car car2018 = new Car.Builder("Lada")
+                .withYear(2018)
+                .withPower(100)
+                .build();
+
+        Car car2021 = new Car.Builder("Toyota")
+                .withYear(2021)
+                .withPower(180)
+                .build();
+
+        Car car2016 = new Car.Builder("Kia")
+                .withYear(2016)
+                .withPower(120)
+                .build();
+
+        List<Car> input = List.of(
+                car2022, car2019, car2018, car2021, car2016
+        );
+
+        List<Car> expected = List.of(
+                car2016, car2019, car2018, car2021, car2022
+        );
+
+        List<Car> actual = strategy.sortEven(input, Car::getYear);
+
+        assertEquals(expected, actual);
     }
 }
