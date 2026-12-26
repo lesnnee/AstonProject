@@ -11,6 +11,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.ToIntFunction;
 
 public class CarService {
 
@@ -45,5 +46,16 @@ public class CarService {
         } catch (IOException exception) {
             ConsoleUtils.printMessage("Не удалось записать в файл");
         }
+    }
+    public List<Car> sortEvenCars(
+            List<Car> cars,
+            SortingStrategy sortingStrategy,
+            ToIntFunction<Car> field) {
+
+        if (cars == null || sortingStrategy == null || field == null) {
+            throw new IllegalArgumentException("Аргументы не могут быть null.");
+        }
+
+        return sortingStrategy.sortEven(new ArrayList<>(cars), field);
     }
 }

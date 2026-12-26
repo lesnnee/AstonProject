@@ -71,13 +71,30 @@ public class Application {
 
         SortingStrategy strategy = selectSortingStrategy();
 
-        Comparator<Car> comparator = selectComparator();
+        menu.showSortTypeMenu();
 
-        List<Car> sortedCars = carService.sortCars(
-                cars,
-                strategy,
-                comparator
+        int sortType = menu.getChoice(
+                "Выберите тип сортировки: ", 1, 2
         );
+
+        List<Car> sortedCars;
+
+        if (sortType == 1) {
+            Comparator<Car> comparator = selectComparator();
+
+            sortedCars = carService.sortCars(
+                    cars,
+                    strategy,
+                    comparator
+            );
+
+        } else {
+            sortedCars = carService.sortEvenCars(
+                    cars,
+                    strategy,
+                    Car::getYear
+            );
+        }
 
         menu.printMessage("\nОтсортированный список автомобилей:");
         printCars(sortedCars);

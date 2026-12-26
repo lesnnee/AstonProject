@@ -19,6 +19,12 @@ public class Menu {
         System.out.println("3. Insertion Sort");
     }
 
+    public void showSortTypeMenu() {
+        System.out.println("\n===== ТИП СОРТИРОВКИ =====");
+        System.out.println("1. Обычная сортировка");
+        System.out.println("2. Сортировка только элементов с чётным годом выпуска");
+    }
+
     public void showComparatorMenu() {
         System.out.println("\n===== КРИТЕРИЙ СОРТИРОВКИ =====");
         System.out.println("1. По мощности");
