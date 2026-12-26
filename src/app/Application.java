@@ -1,12 +1,14 @@
 package app;
 
 import model.Car;
+import service.CarOccurrenceCounter;
 import service.CarService;
 import sorting.SortingStrategy;
 import sorting.BubbleSort;
 import sorting.SelectionSort;
 import sorting.InsertionSort;
 import sorting.CarComparators;
+import util.ConsoleUtils;
 import util.InputValidator;
 
 import java.util.Comparator;
@@ -16,6 +18,7 @@ public class Application {
 
     private final Menu menu;
     private final CarService carService;
+    private final CarOccurrenceCounter occurrenceCounter = new CarOccurrenceCounter();
 
     public Application() {
         this.menu = new Menu();
@@ -95,12 +98,35 @@ public class Application {
                     Car::getYear
             );
         }
-
         menu.printMessage("\nОтсортированный список автомобилей:");
         printCars(sortedCars);
 
+        offerOccurrenceCount(sortedCars);
+
         if (selectFileWriting()) {
             carService.writeInFile(sortedCars, "result.txt");
+        }
+    }
+
+    private void offerOccurrenceCount(List<Car> cars) {
+        int choice = menu.getChoice(
+                "\nПодсчитать вхождения автомобиля? (1 — да, 0 — нет): ", 0, 1
+        );
+
+        if (choice == 0) {
+            return;
+        }
+
+        Car target = new Car.Builder(ConsoleUtils.readCarModel())
+                .withPower(ConsoleUtils.readCarPower())
+                .withYear(ConsoleUtils.readCarYear())
+                .build();
+
+        try {
+            menu.printMessage("Количество вхождений: " + occurrenceCounter.count(cars, target));
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+            menu.printMessage("Подсчёт вхождений прерван.");
         }
     }
 
