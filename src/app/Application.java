@@ -98,6 +98,10 @@ public class Application {
 
         menu.printMessage("\nОтсортированный список автомобилей:");
         printCars(sortedCars);
+
+        if (selectFileWriting()) {
+            carService.writeInFile(sortedCars, "result.txt");
+        }
     }
 
     private SortingStrategy selectSortingStrategy() {
@@ -149,6 +153,16 @@ public class Application {
                         "Неизвестный критерий сортировки."
                 );
         }
+    }
+
+    private boolean selectFileWriting() {
+        menu.showFileWritingMenu();
+
+        int choice = menu.getChoice(
+                "Записать в файл?: ", 0, 1
+        );
+
+        return choice > 0;
     }
 
     private void printCars(List<Car> cars) {

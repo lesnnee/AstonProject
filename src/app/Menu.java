@@ -33,6 +33,12 @@ public class Menu {
         System.out.println("4. По всем трём полям");
     }
 
+    public void showFileWritingMenu() {
+        System.out.println("\n===== ЗАПИСЬ В ФАЙЛ =====");
+        System.out.println("1. Да");
+        System.out.println("0. Нет");
+    }
+
     public int getChoice(String message, int min, int max) {
         while (true) {
             System.out.print(message);
