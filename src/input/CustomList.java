@@ -1,4 +1,4 @@
-package SandBox.Project.AstonProject.src.input;
+package input;
 
 import java.util.Collection;
 import java.util.Comparator;

@@ -1,6 +1,9 @@
 package app;
 
 import util.ConsoleUtils;
+import input.InputManager;
+import util.InputValidator;
+import java.util.Map;
 
 public class Menu {
 
@@ -8,6 +11,31 @@ public class Menu {
         System.out.println("\n===== МЕНЮ =====");
         System.out.println("1. Начать сортировку");
         System.out.println("0. Выход");
+    }
+
+    public InputManager.InputType selectInputType() {
+        System.out.println("\n===== СПОСОБ ЗАПОЛНЕНИЯ =====");
+        System.out.println("1. Вручную");
+        System.out.println("2. Случайно");
+        System.out.println("3. Из файла");
+
+        int choice = getChoice("Ваш выбор: ", 1, 3);
+
+        Map<Integer, InputManager.InputType> types = Map.of(
+                1, InputManager.InputType.MANUAL,
+                2, InputManager.InputType.RANDOM,
+                3, InputManager.InputType.FILE
+        );
+
+        return types.get(choice);
+    }
+
+    public int selectCollectionSize() {
+        return getChoice(
+                "Введите количество автомобилей: ",
+                InputValidator.MIN_COLLECTION_SIZE,
+                InputValidator.MAX_COLLECTION_SIZE
+        );
     }
 
     public void showSortingMenu() {
@@ -60,15 +88,8 @@ public class Menu {
         }
     }
 
-    public boolean askToContinue() {
-        System.out.println("\nПродолжить работу?");
-        System.out.println("1. Да");
-        System.out.println("0. Нет");
-
-        return getChoice("Ваш выбор: ", 0, 1) == 1;
-    }
-
     public void printMessage(String message) {
         System.out.println(message);
     }
+
 }
