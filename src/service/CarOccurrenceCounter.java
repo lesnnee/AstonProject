@@ -19,6 +19,8 @@ public final class CarOccurrenceCounter {
      */
     public int count(List<Car> cars, Car target) throws InterruptedException {
         Objects.requireNonNull(target, "target");
+        Objects.requireNonNull(cars, "cars");
+
         List<Car> snapshot = List.copyOf(cars);
         if (snapshot.isEmpty()) {
             return 0;

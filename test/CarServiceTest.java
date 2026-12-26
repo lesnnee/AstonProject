@@ -1,3 +1,4 @@
+import input.InputManager;
 import model.Car;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -24,27 +25,52 @@ class CarServiceTest {
     @BeforeEach
     void setUp() {
         carService = new CarService();
-        bmw = new Car.Builder("BMW M3").withYear(2022).withPower(510.0f).build();
-        audi = new Car.Builder("Audi A4").withYear(2019).withPower(190.0f).build();
-        lada = new Car.Builder("Lada Vesta").withYear(2018).withPower(106.0f).build();
+
+        bmw = new Car.Builder("BMW M3")
+                .withYear(2022)
+                .withPower(510.0f)
+                .build();
+
+        audi = new Car.Builder("Audi A4")
+                .withYear(2019)
+                .withPower(190.0f)
+                .build();
+
+        lada = new Car.Builder("Lada Vesta")
+                .withYear(2018)
+                .withPower(106.0f)
+                .build();
 
         unsortedCars = new ArrayList<>(List.of(bmw, audi, lada));
     }
 
     @Test
-    @DisplayName("sortCars корректно сортирует список с помощью переданной стратегии и компаратора")
-    void shouldSortCarsUsingGivenStrategyAndComparator() {
-        SortingStrategy strategy = new InsertionSort();
+    @DisplayName("Сервис сортирует автомобили выбранной стратегией и компаратором")
+    void shouldSortCarsUsingSelectedStrategyAndComparator() {
+        carService.setSortingStrategy(new InsertionSort());
+
         Comparator<Car> comparator = CarComparators.byYear();
 
-        List<Car> result = carService.sortCars(unsortedCars, strategy, comparator);
+        List<Car> result = carService.sortCars(unsortedCars, comparator);
 
         assertEquals(List.of(lada, audi, bmw), result);
     }
 
     @Test
-    @DisplayName("sortCars передаёт в стратегию защитную копию списка, не мутируя исходный")
-    void shouldPassDefensiveCopyToStrategyAndNotMutateOriginalList() {
+    @DisplayName("Сервис не изменяет исходную коллекцию при сортировке")
+    void shouldNotMutateOriginalList() {
+        carService.setSortingStrategy(new InsertionSort());
+
+        List<Car> originalBefore = new ArrayList<>(unsortedCars);
+
+        carService.sortCars(unsortedCars, CarComparators.byYear());
+
+        assertEquals(originalBefore, unsortedCars);
+    }
+
+    @Test
+    @DisplayName("Сервис передаёт стратегии защитную копию коллекции")
+    void shouldPassDefensiveCopyToStrategy() {
         List<Car> originalBefore = new ArrayList<>(unsortedCars);
 
         SortingStrategy mutatingStrategy = (list, comparator) -> {
@@ -52,41 +78,71 @@ class CarServiceTest {
             return List.of(lada);
         };
 
-        List<Car> result = carService.sortCars(unsortedCars, mutatingStrategy, CarComparators.byModel());
+        carService.setSortingStrategy(mutatingStrategy);
 
-        assertEquals(originalBefore, unsortedCars,
-                "CarService должен защищать исходную коллекцию от изменений внутри SortingStrategy");
+        List<Car> result = carService.sortCars(
+                unsortedCars,
+                CarComparators.byModel()
+        );
+
+        assertEquals(originalBefore, unsortedCars);
         assertEquals(List.of(lada), result);
     }
 
     @Test
-    @DisplayName("sortCars выбрасывает IllegalArgumentException, если любой из аргументов null")
-    void shouldThrowExceptionWhenSortArgumentsAreNull() {
-        SortingStrategy strategy = new InsertionSort();
-        Comparator<Car> comparator = CarComparators.byModel();
-
-        assertThrows(IllegalArgumentException.class,
-                () -> carService.sortCars(null, strategy, comparator),
-                "Должно быть исключение при cars == null");
-
-        assertThrows(IllegalArgumentException.class,
-                () -> carService.sortCars(unsortedCars, null, comparator),
-                "Должно быть исключение при sortingStrategy == null");
-
-        assertThrows(IllegalArgumentException.class,
-                () -> carService.sortCars(unsortedCars, strategy, null),
-                "Должно быть исключение при comparator == null");
+    @DisplayName("Сервис отклоняет null вместо стратегии")
+    void shouldThrowExceptionWhenStrategyIsNull() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> carService.setSortingStrategy(null)
+        );
     }
 
     @Test
-    @DisplayName("getCars выбрасывает IllegalArgumentException при некорректном размере коллекции")
-    void shouldThrowExceptionWhenCountIsInvalid() {
-        assertThrows(IllegalArgumentException.class,
-                () -> carService.getCars(0),
-                "Размер 0 должен отклоняться до запроса типа ввода");
+    @DisplayName("Сервис отклоняет сортировку без установленной стратегии")
+    void shouldThrowExceptionWhenStrategyIsNotSet() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> carService.sortCars(
+                        unsortedCars,
+                        CarComparators.byYear()
+                )
+        );
+    }
 
-        assertThrows(IllegalArgumentException.class,
-                () -> carService.getCars(-5),
-                "Отрицательный размер должен отклоняться до запроса типа ввода");
+    @Test
+    @DisplayName("Сервис отклоняет null вместо коллекции или компаратора")
+    void shouldThrowExceptionWhenSortArgumentsAreNull() {
+        carService.setSortingStrategy(new InsertionSort());
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> carService.sortCars(
+                        null,
+                        CarComparators.byYear()
+                )
+        );
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> carService.sortCars(
+                        unsortedCars,
+                        null
+                )
+        );
+    }
+
+    @Test
+    @DisplayName("getCars отклоняет некорректный размер коллекции")
+    void shouldThrowExceptionWhenCountIsInvalid() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> carService.getCars(InputManager.InputType.RANDOM, 0)
+        );
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> carService.getCars(InputManager.InputType.RANDOM, -5)
+        );
     }
 }

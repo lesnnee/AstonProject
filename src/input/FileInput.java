@@ -23,6 +23,12 @@ public class FileInput {
     }
 
     public FileInput(Path filePath) {
+        if (filePath == null) {
+            throw new IllegalArgumentException(
+                    "Путь к файлу не может быть null."
+            );
+        }
+
         this.filePath = filePath;
     }
 
