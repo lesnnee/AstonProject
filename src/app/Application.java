@@ -21,10 +21,20 @@ public class Application {
     private final CarService carService;
     private final CarOccurrenceCounter occurrenceCounter;
 
+    private List<Car> cars;
+    private SortingStrategy selectedStrategy;
+    private Comparator<Car> selectedComparator;
+    private int selectedSortType;
+
     public Application() {
         this.menu = new Menu();
         this.carService = new CarService();
         this.occurrenceCounter = new CarOccurrenceCounter();
+
+        this.cars = null;
+        this.selectedStrategy = null;
+        this.selectedComparator = null;
+        this.selectedSortType = 0;
     }
 
     public void start() {
@@ -37,10 +47,14 @@ public class Application {
         while (running) {
             menu.showMainMenu();
 
-            int choice = menu.getChoice("Ваш выбор: ", 0, 1);
+            int choice = menu.getChoice("Ваш выбор: ", 0, 3);
 
             if (choice == 1) {
-                startSorting();
+                loadCars();
+            } else if (choice == 2) {
+                configureSorting();
+            } else if (choice == 3) {
+                executeSorting();
             } else {
                 running = false;
                 menu.printMessage("Программа завершена.");
@@ -48,22 +62,44 @@ public class Application {
         }
     }
 
-    private void startSorting() {
+    /**
+     * Загрузка новой коллекции автомобилей.
+     */
+    private void loadCars() {
         InputManager.InputType inputType = menu.selectInputType();
         int count = menu.selectCollectionSize();
 
-        List<Car> cars = carService.getCars(inputType, count);
+        List<Car> loadedCars = carService.getCars(inputType, count);
 
-        if (cars == null || cars.isEmpty()) {
+        if (loadedCars == null || loadedCars.isEmpty()) {
             menu.printMessage("Список автомобилей пуст.");
             return;
         }
 
-        menu.printMessage("\nИсходный список автомобилей:");
+        cars = loadedCars;
+
+        // Для новой коллекции настройки нужно выбрать заново.
+        selectedStrategy = null;
+        selectedComparator = null;
+        selectedSortType = 0;
+
+        menu.printMessage("\nКоллекция автомобилей загружена:");
         printCars(cars);
+    }
+
+    /**
+     * Настройка алгоритма и типа сортировки.
+     * Сама сортировка здесь не выполняется.
+     */
+    private void configureSorting() {
+        if (cars == null || cars.isEmpty()) {
+            menu.printMessage(
+                    "Сначала необходимо загрузить коллекцию автомобилей."
+            );
+            return;
+        }
 
         SortingStrategy strategy = selectSortingStrategy();
-        carService.setSortingStrategy(strategy);
 
         menu.showSortTypeMenu();
 
@@ -71,11 +107,59 @@ public class Application {
                 "Выберите тип сортировки: ", 1, 2
         );
 
-        List<Car> sortedCars;
+        Comparator<Car> comparator = null;
 
         if (sortType == 1) {
-            Comparator<Car> comparator = selectComparator();
-            sortedCars = carService.sortCars(cars, comparator);
+            comparator = selectComparator();
+        }
+
+        // Сохраняем настройки для последующего выполнения.
+        selectedStrategy = strategy;
+        selectedSortType = sortType;
+        selectedComparator = comparator;
+
+        carService.setSortingStrategy(selectedStrategy);
+
+        menu.printMessage("\nНастройки сортировки сохранены.");
+        menu.printMessage(
+                "Выбранный алгоритм: " + selectedStrategy.getClass().getSimpleName()
+        );
+
+        if (sortType == 1) {
+            menu.printMessage("Тип сортировки: обычная.");
+        } else {
+            menu.printMessage(
+                    "Тип сортировки: только автомобили с чётным годом выпуска."
+            );
+        }
+
+        menu.printMessage(
+                "Для запуска сортировки выберите соответствующий пункт меню."
+        );
+    }
+
+    /**
+     * Непосредственное выполнение ранее настроенной сортировки.
+     */
+    private void executeSorting() {
+        if (cars == null || cars.isEmpty()) {
+            menu.printMessage(
+                    "Сначала необходимо загрузить коллекцию автомобилей."
+            );
+            return;
+        }
+
+        if (selectedStrategy == null || selectedSortType == 0) {
+            menu.printMessage(
+                    "Сначала необходимо настроить сортировку."
+            );
+            return;
+        }
+
+        List<Car> sortedCars;
+
+        if (selectedSortType == 1) {
+            sortedCars = carService.sortCars(cars, selectedComparator);
         } else {
             sortedCars = carService.sortEvenCars(cars, Car::getYear);
         }
@@ -88,6 +172,16 @@ public class Application {
         if (selectFileWriting()) {
             carService.writeInFile(sortedCars, "result.txt");
         }
+
+        // Запрещаем повторную сортировку этой же коллекции.
+        cars = null;
+        selectedStrategy = null;
+        selectedComparator = null;
+        selectedSortType = 0;
+
+        menu.printMessage(
+                "\nСортировка завершена. Для новой сортировки загрузите коллекцию."
+        );
     }
 
     private SortingStrategy selectSortingStrategy() {

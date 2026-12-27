@@ -1,15 +1,18 @@
 package app;
 
-import util.ConsoleUtils;
 import input.InputManager;
+import util.ConsoleUtils;
 import util.InputValidator;
+
 import java.util.Map;
 
 public class Menu {
 
     public void showMainMenu() {
-        System.out.println("\n===== МЕНЮ =====");
-        System.out.println("1. Начать сортировку");
+        System.out.println("\n===== ГЛАВНОЕ МЕНЮ =====");
+        System.out.println("1. Загрузить коллекцию автомобилей");
+        System.out.println("2. Настроить сортировку");
+        System.out.println("3. Выполнить сортировку");
         System.out.println("0. Выход");
     }
 
@@ -91,5 +94,4 @@ public class Menu {
     public void printMessage(String message) {
         System.out.println(message);
     }
-
 }
